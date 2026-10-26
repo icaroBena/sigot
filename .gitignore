@@ -14,3 +14,27 @@ backend/media/
 # Editor
 .vscode/
 .idea/
+
+# Python e ambientes virtuais
+.venv/
+backend/venv/
+__pycache__/
+*.py[cod]
+
+# Django
+*.log
+db.sqlite3
+backend/staticfiles/
+
+# Segredos e variáveis locais
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+
+# IDE
+.vscode/
+.idea/

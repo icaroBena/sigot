@@ -1,0 +1,1 @@
+permission_classes = [tem_perfil('PROFESSOR_DISCIPLINA')]
