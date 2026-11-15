@@ -9,5 +9,6 @@ class Usuario(AbstractUser):
         'core.Curso', null=True, blank=True, on_delete=models.PROTECT
     )
 
+
     class Meta:
         db_table = 'tb_usuario'
