@@ -94,16 +94,13 @@ class TurmaSerializer(serializers.ModelSerializer):
         ts_recebida = dados.pop('ts_modificacao', None)
 
         if instancia:
-            if ts_recebida is None:
+            # RN06 / FE04: concorrência otimista por timestamp.
+            if (
+                ts_recebida is None
+                or ts_recebida != instancia.ts_modificacao
+            ):
                 raise ErroDeRegra(
-                    'Informe ts_modificacao para atualizar a turma.',
-                    status_code=409,
-                )
-
-            if ts_recebida != instancia.ts_modificacao:
-                raise ErroDeRegra(
-                    'A turma foi modificada por outro usuário. '
-                    'Atualize os dados antes de tentar novamente.',
+                    messages.TURMA_M08,
                     status_code=409,
                 )
 
@@ -133,12 +130,15 @@ class TurmaSerializer(serializers.ModelSerializer):
                 pk=instancia.pk
             )
 
+        # RN02 / FE01: unicidade (cod_turma, ano_letivo, periodo_letivo).
         if ofertas_existentes.exists():
             raise ErroDeRegra(
-                'Já existe uma turma com esse código, ano e período letivo.',
+                messages.TURMA_M05,
                 status_code=409,
+                campo='cod_turma',
             )
 
+        # RN04 / FE02: nível imutável com estudantes matriculados.
         if instancia:
             novo_nivel = dados.get(
                 'ind_nivel_tcc',
@@ -147,11 +147,12 @@ class TurmaSerializer(serializers.ModelSerializer):
 
             if (
                 novo_nivel != instancia.ind_nivel_tcc
-                and instancia.matriculas.exists()
+                and instancia.matriculas.filter(
+                    status_matricula='ATIVA'
+                ).exists()
             ):
                 raise ErroDeRegra(
-                    'Não é possível alterar o nível da turma '
-                    'porque já existem matrículas vinculadas.',
+                    messages.TURMA_M06,
                     status_code=422,
                 )
 

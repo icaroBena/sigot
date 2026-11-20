@@ -103,14 +103,14 @@ class Turma(ModeloBase):
             if (
                 nivel_anterior
                 and nivel_anterior != self.ind_nivel_tcc
-                and self.matriculas.exists()
+                and self.matriculas.filter(
+                    status_matricula='ATIVA'
+                ).exists()
             ):
-                raise ValidationError({
-                    'ind_nivel_tcc': (
-                        'Não é possível alterar o nível da turma '
-                        'porque já existem alunos vinculados.'
-                    )
-                })
+                # Import local: messages não depende de models, mas evita ciclos futuros.
+                from .messages import TURMA_M06
+
+                raise ValidationError({'ind_nivel_tcc': TURMA_M06})
 
     def save(self, *args, **kwargs):
         if not self.cod_acesso_classroom:

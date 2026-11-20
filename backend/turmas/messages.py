@@ -1,4 +1,49 @@
 
+# ---------------------------------------------------------------
+# UC_001 - Manter Turmas de TCC (texto exato da seção 10 do UC)
+# ---------------------------------------------------------------
+
+TURMA_M01 = (
+    'Turma cadastrada com sucesso! O código de acesso para '
+    'auto-inscrição dos alunos foi gerado.'
+)
+
+TURMA_M02 = 'Os dados da turma foram atualizados com sucesso.'
+
+TURMA_M03 = (
+    'Deseja realmente inativar esta turma? O código de '
+    'auto-inscrição será revogado para novos estudantes.'
+)
+
+TURMA_M04 = 'Turma inativada com sucesso.'
+
+TURMA_M05 = (
+    'Falha no cadastro: Já existe uma turma registrada com '
+    'este código para o ano e período letivo informados.'
+)
+
+TURMA_M06 = (
+    'Operação bloqueada: Não é permitido alterar o nível '
+    '(TCC1/TCC2) de uma turma que já possui estudantes '
+    'matriculados.'
+)
+
+TURMA_M07 = (
+    'Inativação não permitida: Esta turma possui atas de '
+    'orientação ou bancas examinadoras vinculadas.'
+)
+
+TURMA_M08 = (
+    'Erro de sincronismo: Os dados desta turma foram '
+    'modificados em outra sessão. A tela foi atualizada com as '
+    'informações mais recentes.'
+)
+
+
+# ---------------------------------------------------------------
+# UC_002 - Gerenciar Matrículas e Auto-inscrição
+# ---------------------------------------------------------------
+
 MSG01 = (
     'Inscrição realizada com sucesso! '
     'Você foi vinculado à turma de {NIVEL_TCC}.'

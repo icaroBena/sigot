@@ -49,6 +49,17 @@ def matricular(aluno, turma, tipo_ingresso):
         raise ErroDeRegra(messages.MSG05, status_code=409)
 
 
+def turma_tem_movimentacao(turma):
+    """UC_001, RN05: a turma tem atas de orientação ou bancas vinculadas?
+
+    Os apps `atas` (UC_006) e `bancas` (UC_008) ainda não têm models.
+    Enquanto isso, nenhuma turma tem movimentação e a inativação é liberada.
+    PENDENTE: ao criar esses models, consultar aqui atas homologadas e
+    bancas agendadas ativas da turma.
+    """
+    return False
+
+
 def remover_matricula(turma, id_aluno, justificativa):
     try:
         matricula = Matricula.objects.select_related(

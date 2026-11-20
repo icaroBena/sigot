@@ -33,6 +33,7 @@ from .services import (
     normalizar_codigo,
     matricular,
     remover_matricula,
+    turma_tem_movimentacao,
 )
 
 
@@ -43,9 +44,25 @@ def exigir_responsavel(request, turma):
         )
 
 
+def converter_erro_django(erro):
+    return ValidationError(
+        detail=erro.message_dict
+        if hasattr(erro, 'message_dict')
+        else erro.messages
+    )
+
+
 class TurmaListCreateView(generics.ListCreateAPIView):
     serializer_class = TurmaSerializer
     permission_classes = [IsAuthenticated]
+
+    # UC_001, Fluxo Principal passo 2: filtros de Ano, Período, Curso e Nível.
+    filterset_fields = [
+        'ano_letivo',
+        'periodo_letivo',
+        'id_curso',
+        'ind_nivel_tcc',
+    ]
 
     def get_queryset(self):
         usuario = self.request.user
@@ -81,29 +98,34 @@ class TurmaListCreateView(generics.ListCreateAPIView):
 
         return super().get_permissions()
 
-    def perform_create(self, serializer):
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
         try:
             with transaction.atomic():
                 turma = serializer.save()
-                registrar(
-                    self.request.user,
-                    'CRIACAO',
-                    'TURMA',
-                    turma.pk
-                )
+                registrar(request.user, 'CRIACAO', 'TURMA', turma.pk)
 
         except IntegrityError:
+            # Corrida entre dois cadastros iguais: a constraint do banco barra.
             raise ErroDeRegra(
-                'Já existe uma turma com esse código, ano e período letivo.',
-                status_code=409
+                messages.TURMA_M05,
+                status_code=409,
+                campo='cod_turma',
             )
 
         except DjangoValidationError as erro:
-            raise ValidationError(
-                detail=erro.message_dict
-                if hasattr(erro, 'message_dict')
-                else erro.messages
-            )
+            raise converter_erro_django(erro)
+
+        # FA1 passo 6: M01 + código de acesso gerado.
+        return Response(
+            {
+                'mensagem': messages.TURMA_M01,
+                'turma': self.get_serializer(turma).data,
+            },
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class TurmaDetailView(generics.RetrieveUpdateAPIView):
@@ -112,40 +134,45 @@ class TurmaDetailView(generics.RetrieveUpdateAPIView):
         IsAuthenticated,
         tem_perfil('PROFESSOR_DISCIPLINA'),
     ]
+    http_method_names = ['get', 'put', 'head', 'options']
 
     def get_queryset(self):
         return Turma.objects.filter(
-            id_docente_resp=self.request.user
+            id_docente_resp=self.request.user,
+            ind_ativo=True,
         ).select_related(
             'id_curso',
             'id_docente_resp'
         )
 
-    def perform_update(self, serializer):
+    def update(self, request, *args, **kwargs):
+        instancia = self.get_object()
+        serializer = self.get_serializer(instancia, data=request.data)
+        serializer.is_valid(raise_exception=True)
+
         try:
             with transaction.atomic():
                 turma = serializer.save()
-
-                registrar(
-                    self.request.user,
-                    'EDICAO',
-                    'TURMA',
-                    turma.pk
-                )
+                registrar(request.user, 'EDICAO', 'TURMA', turma.pk)
 
         except IntegrityError:
             raise ErroDeRegra(
-                'Conflito ao atualizar a turma. Verifique se já existe '
-                'uma oferta com esse código, ano e período.',
-                status_code=409
+                messages.TURMA_M05,
+                status_code=409,
+                campo='cod_turma',
             )
 
         except DjangoValidationError as erro:
-            raise ValidationError(
-                detail=erro.message_dict
-                if hasattr(erro, 'message_dict')
-                else erro.messages
-            )
+            raise converter_erro_django(erro)
+
+        # FA2 passo 6: M02.
+        return Response(
+            {
+                'mensagem': messages.TURMA_M02,
+                'turma': self.get_serializer(turma).data,
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 class TurmaInativarView(APIView):
@@ -158,16 +185,22 @@ class TurmaInativarView(APIView):
         turma = get_object_or_404(
             Turma,
             pk=pk,
-            id_docente_resp=request.user
+            id_docente_resp=request.user,
+            ind_ativo=True,
         )
 
-        # RN05: a verificação de atas e bancas ainda não pode
-        # ser realizada porque esses modelos não foram implementados.
-        raise ErroDeRegra(
-            'A inativação de turmas está temporariamente bloqueada '
-            'até a implementação da verificação de movimentações '
-            'acadêmicas (atas e bancas).',
-            status_code=422
+        # RN05 / FE03: bloqueia se houver atas ou bancas vinculadas.
+        if turma_tem_movimentacao(turma):
+            raise ErroDeRegra(messages.TURMA_M07, status_code=422)
+
+        with transaction.atomic():
+            turma.ind_ativo = False
+            turma.save(update_fields=['ind_ativo', 'ts_modificacao'])
+            registrar(request.user, 'INATIVACAO', 'TURMA', turma.pk)
+
+        return Response(
+            {'mensagem': messages.TURMA_M04},
+            status=status.HTTP_200_OK,
         )
 
 
