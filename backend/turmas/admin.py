@@ -1,59 +1,86 @@
 
 from django.contrib import admin
 
-from .models import Turma, InscricaoTurma
+from .models import Turma, Matricula
 
 
-class InscricaoTurmaInline(admin.TabularInline):
-    model = InscricaoTurma
+class MatriculaInline(admin.TabularInline):
+    model = Matricula
     extra = 0
-    readonly_fields = ('data_ingresso',)
+
+    readonly_fields = (
+        'dt_matricula',
+    )
+
+    autocomplete_fields = (
+        'id_aluno',
+    )
 
 
 @admin.register(Turma)
 class TurmaAdmin(admin.ModelAdmin):
     list_display = (
         'id',
-        'codigo_acesso',
-        'curso',
-        'professor_disciplina',
+        'cod_turma',
+        'ano_letivo',
         'periodo_letivo',
-        'nivel',
+        'id_curso',
+        'id_docente_resp',
+        'ind_nivel_tcc',
+        'cod_acesso_classroom',
         'ind_ativo',
     )
 
     list_filter = (
-        'nivel',
+        'ano_letivo',
         'periodo_letivo',
+        'ind_nivel_tcc',
         'ind_ativo',
-        'curso',
+        'id_curso',
     )
 
     search_fields = (
-        'codigo_acesso',
-        'curso__nome',
-        'curso__sigla',
-        'professor_disciplina__email',
+        'cod_turma',
+        'cod_acesso_classroom',
+        'id_curso__nome',
+        'id_curso__sigla',
+        'id_docente_resp__email',
     )
 
-    readonly_fields = ('codigo_acesso',)
+    readonly_fields = (
+        'cod_acesso_classroom',
+        'ts_modificacao',
+    )
 
-    inlines = [InscricaoTurmaInline]
+    inlines = [MatriculaInline]
 
 
-@admin.register(InscricaoTurma)
-class InscricaoTurmaAdmin(admin.ModelAdmin):
+@admin.register(Matricula)
+class MatriculaAdmin(admin.ModelAdmin):
     list_display = (
         'id',
-        'aluno',
-        'turma',
-        'data_ingresso',
+        'id_aluno',
+        'id_turma',
+        'tp_ingresso',
+        'status_matricula',
+        'dt_matricula',
     )
 
     search_fields = (
-        'aluno__email',
-        'turma__codigo_acesso',
+        'id_aluno__email',
+        'id_aluno__first_name',
+        'id_aluno__last_name',
+        'id_turma__cod_turma',
+        'id_turma__cod_acesso_classroom',
     )
 
-    list_filter = ('turma__nivel', 'turma__periodo_letivo')
-    readonly_fields = ('data_ingresso',)
+    list_filter = (
+        'status_matricula',
+        'tp_ingresso',
+        'id_turma__ano_letivo',
+        'id_turma__periodo_letivo',
+    )
+
+    readonly_fields = (
+        'dt_matricula',
+    )

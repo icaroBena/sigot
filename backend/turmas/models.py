@@ -1,77 +1,92 @@
 
 import secrets
-import string
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import RegexValidator
 from django.db import models
+from django.utils import timezone
 
 from core.models import Curso, ModeloBase
-from usuarios.models import Usuario
+
+
+ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
 
 def gerar_codigo_acesso():
-    """Gera um código aleatório no formato XXXX-XXXX."""
-    caracteres = string.ascii_uppercase + string.digits
+    def bloco():
+        return ''.join(secrets.choice(ALFABETO) for _ in range(4))
 
-    primeira_parte = ''.join(
-        secrets.choice(caracteres) for _ in range(4)
-    )
-    segunda_parte = ''.join(
-        secrets.choice(caracteres) for _ in range(4)
-    )
-
-    return f'{primeira_parte}-{segunda_parte}'
+    return f'{bloco()}-{bloco()}'
 
 
 class Turma(ModeloBase):
+    NIVEIS = [
+        ('TCC1', 'TCC1'),
+        ('TCC2', 'TCC2'),
+    ]
 
-    class Nivel(models.TextChoices):
-        TCC1 = 'TCC1', 'TCC I'
-        TCC2 = 'TCC2', 'TCC II'
+    PERIODOS = [
+        (1, '1º Semestre'),
+        (2, '2º Semestre'),
+    ]
 
-    codigo_acesso = models.CharField(
+    ano_letivo = models.PositiveSmallIntegerField()
+
+    periodo_letivo = models.PositiveSmallIntegerField(
+        choices=PERIODOS
+    )
+
+    cod_turma = models.CharField(
+        max_length=20,
+    )
+
+    id_curso = models.ForeignKey(
+        Curso,
+        on_delete=models.PROTECT,
+        related_name='turmas'
+    )
+
+    id_docente_resp = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='turmas_responsavel',
+    )
+
+    ind_nivel_tcc = models.CharField(
+        max_length=4,
+        choices=NIVEIS,
+    )
+
+    cod_acesso_classroom = models.CharField(
         max_length=9,
         unique=True,
         editable=False,
-        blank=True,
+        blank=True
     )
 
-    curso = models.ForeignKey(
-        Curso,
-        on_delete=models.PROTECT,
-        related_name='turmas',
-    )
-
-    professor_disciplina = models.ForeignKey(
-        Usuario,
-        on_delete=models.PROTECT,
-        related_name='turmas_ministradas',
-    )
-
-    periodo_letivo = models.CharField(
-        max_length=6,
-        validators=[
-            RegexValidator(
-                regex=r'^\d{4}\.[12]$',
-                message='Informe o período no formato AAAA.1 ou AAAA.2.',
-            )
-        ],
-    )
-
-    nivel = models.CharField(
-        max_length=4,
-        choices=Nivel.choices,
+    dt_limite_notas = models.DateField(
+        null=True,
+        blank=True
     )
 
     class Meta:
         db_table = 'tb_turma'
-        ordering = ['-periodo_letivo', 'curso__nome']
+        ordering = ['-ano_letivo', 'periodo_letivo', 'cod_turma']
+        constraints = [
+            models.UniqueConstraint(
+                fields=[
+                    'cod_turma',
+                    'ano_letivo',
+                    'periodo_letivo'
+                ],
+                name='uq_turma_oferta'
+            )
+        ]
 
     def __str__(self):
         return (
-            f'{self.curso.sigla} - {self.get_nivel_display()} '
-            f'({self.periodo_letivo})'
+            f'{self.cod_turma} '
+            f'{self.ano_letivo}/{self.periodo_letivo}'
         )
 
     def clean(self):
@@ -81,61 +96,96 @@ class Turma(ModeloBase):
             nivel_anterior = (
                 Turma.objects
                 .filter(pk=self.pk)
-                .values_list('nivel', flat=True)
+                .values_list('ind_nivel_tcc', flat=True)
                 .first()
             )
 
             if (
                 nivel_anterior
-                and nivel_anterior != self.nivel
-                and self.inscricoes.exists()
+                and nivel_anterior != self.ind_nivel_tcc
+                and self.matriculas.exists()
             ):
                 raise ValidationError({
-                    'nivel': (
+                    'ind_nivel_tcc': (
                         'Não é possível alterar o nível da turma '
                         'porque já existem alunos vinculados.'
                     )
                 })
 
     def save(self, *args, **kwargs):
-        if not self.codigo_acesso:
+        if not self.cod_acesso_classroom:
             while True:
                 codigo = gerar_codigo_acesso()
 
                 if not Turma.objects.filter(
-                    codigo_acesso=codigo
+                    cod_acesso_classroom=codigo
                 ).exists():
-                    self.codigo_acesso = codigo
+                    self.cod_acesso_classroom = codigo
                     break
 
         self.full_clean()
         super().save(*args, **kwargs)
 
 
-class InscricaoTurma(models.Model):
-    turma = models.ForeignKey(
+class Matricula(models.Model):
+    INGRESSOS = [
+        ('CODIGO_ACESSO', 'Código de acesso'),
+        ('INCLUSAO_DIRETA', 'Inclusão direta'),
+    ]
+
+    STATUS = [
+        ('ATIVA', 'Ativa'),
+        ('REMOVIDA', 'Removida'),
+    ]
+
+    id_turma = models.ForeignKey(
         Turma,
         on_delete=models.PROTECT,
-        related_name='inscricoes',
+        related_name='matriculas'
     )
 
-    aluno = models.ForeignKey(
-        Usuario,
+    id_aluno = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
-        related_name='inscricoes_turma',
+        related_name='matriculas'
     )
 
-    data_ingresso = models.DateTimeField(auto_now_add=True)
+    id_curso_origem_aluno = models.ForeignKey(
+        Curso,
+        on_delete=models.PROTECT,
+        related_name='+'
+    )
+
+    tp_ingresso = models.CharField(
+        max_length=20,
+        choices=INGRESSOS
+    )
+
+    status_matricula = models.CharField(
+        max_length=15,
+        choices=STATUS,
+        default='ATIVA'
+    )
+
+    txt_justificativa_remocao = models.CharField(
+        max_length=300,
+        blank=True
+    )
+
+    dt_matricula = models.DateTimeField(
+        default=timezone.now
+    )
 
     class Meta:
-        db_table = 'tb_inscricao_turma'
-        ordering = ['-data_ingresso']
+        db_table = 'tb_matricula_turma'
+        ordering = ['-dt_matricula']
         constraints = [
             models.UniqueConstraint(
-                fields=['turma', 'aluno'],
-                name='uq_aluno_turma',
+                fields=['id_turma', 'id_aluno'],
+                condition=models.Q(status_matricula='ATIVA'),
+                name='uq_matricula_ativa',
             )
         ]
 
     def __str__(self):
-        return f'{self.aluno} - {self.turma}'
+        return f'{self.id_aluno} - {self.id_turma}'

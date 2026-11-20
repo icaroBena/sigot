@@ -1,23 +1,172 @@
-import { Button, Container } from 'react-bootstrap';
+
+import { useEffect, useState } from 'react';
+import {
+  Alert,
+  Button,
+  Card,
+  Col,
+  Container,
+  Row,
+  Spinner,
+} from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
+
 import { useAuth } from '../auth/AuthContext';
+import { matriculasApi } from '../api/matriculas';
+import AutoInscricaoModal from './matriculas/AutoInscricaoModal';
+import type { MinhaMatricula } from '../types/matricula';
+import { MSG } from '../messages';
 
 export default function Inicio() {
-  const { usuario, logout } = useAuth();
+  const { usuario, logout, temPerfil } = useAuth();
   const navigate = useNavigate();
+
+  const ehAluno = temPerfil('ALUNO');
+  const ehProfessorDisciplina = temPerfil('PROFESSOR_DISCIPLINA');
+
+  const [matriculas, setMatriculas] = useState<MinhaMatricula[]>([]);
+  const [carregando, setCarregando] = useState(ehAluno);
+  const [erro, setErro] = useState('');
+  const [mostrarModal, setMostrarModal] = useState(false);
 
   function sair() {
     logout();
     navigate('/login');
   }
 
+  async function carregarMatriculas() {
+    try {
+      setErro('');
+
+      const resposta = await matriculasApi.minhas();
+
+      setMatriculas(resposta.results);
+    } catch {
+      setErro('Não foi possível carregar suas turmas.');
+    } finally {
+      setCarregando(false);
+    }
+  }
+
+  // /matriculas/minhas/ só existe para ALUNO; os outros perfis não chamam.
+  useEffect(() => {
+    if (ehAluno) carregarMatriculas();
+  }, [ehAluno]);
+
+  async function atualizarMatriculas() {
+    await carregarMatriculas();
+    setMostrarModal(false);
+  }
+
   return (
-    <Container className='mt-5'>
-      <h3>Olá, {usuario?.first_name}!</h3>
-      <p>Seus perfis: {usuario?.perfis.join(', ') || 'nenhum'}</p>
-      <Button variant='outline-secondary' onClick={sair}>
-        Sair
-      </Button>
+    <Container className="mt-5">
+      <Row className="align-items-center mb-4">
+        <Col>
+          <h3>Olá, {usuario?.first_name}!</h3>
+          <p>
+            Seus perfis: {usuario?.perfis.join(', ') || 'nenhum'}
+          </p>
+        </Col>
+
+        <Col xs="auto">
+          <Button variant="outline-secondary" onClick={sair}>
+            Sair
+          </Button>
+        </Col>
+      </Row>
+
+      {ehProfessorDisciplina && (
+        <Row className="mb-4">
+          <Col md={6} lg={4}>
+            <Card>
+              <Card.Body>
+                <Card.Title>Gestão de Turmas</Card.Title>
+                <Card.Text>
+                  Veja suas turmas de TCC, copie o código de acesso e
+                  gerencie os alunos matriculados.
+                </Card.Text>
+                <Button variant="primary" onClick={() => navigate('/turmas')}>
+                  Abrir Gestão de Turmas
+                </Button>
+              </Card.Body>
+            </Card>
+          </Col>
+        </Row>
+      )}
+
+      {ehAluno && (
+        <>
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            <h4>Minhas turmas</h4>
+
+            <Button
+              variant="primary"
+              onClick={() => setMostrarModal(true)}
+            >
+              Entrar em uma turma
+            </Button>
+          </div>
+
+          {erro && (
+            <Alert variant="danger">
+              {erro}
+            </Alert>
+          )}
+
+          {carregando ? (
+            <div className="text-center my-4">
+              <Spinner animation="border" />
+              <p className="mt-2">Carregando suas turmas...</p>
+            </div>
+          ) : matriculas.length === 0 ? (
+            <Alert variant="info">
+              {MSG.matricula.nenhumaMatricula}
+            </Alert>
+          ) : (
+            <Row>
+              {matriculas.map((matricula) => (
+                <Col md={6} lg={4} key={matricula.id} className="mb-3">
+                  <Card>
+                    <Card.Body>
+                      <Card.Title>
+                        Turma {matricula.cod_turma}
+                      </Card.Title>
+
+                      <Card.Text>
+                        <strong>Ano:</strong> {matricula.ano_letivo}
+                        <br />
+
+                        <strong>Período:</strong>{' '}
+                        {matricula.periodo_letivo}
+                        <br />
+
+                        <strong>Nível:</strong>{' '}
+                        {matricula.ind_nivel_tcc}
+                        <br />
+
+                        <strong>Curso:</strong>{' '}
+                        {matricula.sigla_curso_turma}
+                      </Card.Text>
+                    </Card.Body>
+                  </Card>
+                </Col>
+              ))}
+            </Row>
+          )}
+
+          <AutoInscricaoModal
+            show={mostrarModal}
+            onHide={() => setMostrarModal(false)}
+            onSucesso={atualizarMatriculas}
+          />
+        </>
+      )}
+
+      {!ehAluno && !ehProfessorDisciplina && (
+        <Alert variant="info">
+          As funcionalidades do seu perfil ainda estão em desenvolvimento.
+        </Alert>
+      )}
     </Container>
   );
 }

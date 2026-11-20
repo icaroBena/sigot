@@ -1,7 +1,5 @@
 from django.contrib import admin
-from django.urls import include
 from django.urls import include, path
-from django.urls import path
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
@@ -16,6 +14,8 @@ urlpatterns = [
     # Autenticação JWT
 
     path('api/v1/turmas/', include('turmas.urls')),
+
+    path('api/v1/matriculas/', include('turmas.matriculas_urls'),),
 
     path('api/v1/', include('usuarios.urls')),
     path(

@@ -20,3 +20,38 @@ class Curso(ModeloBase):
 
     def __str__(self):
         return f'{self.sigla} - {self.nome}'
+
+
+class Auditoria(models.Model):
+    id_usuario = models.PositiveIntegerField(null=True, blank=True)
+    email_usuario = models.EmailField(blank=True)
+
+    acao = models.CharField(max_length=20)
+    entidade = models.CharField(max_length=50)
+    id_registro = models.PositiveIntegerField()
+
+    ts_operacao = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'tb_auditoria'
+        ordering = ['-ts_operacao']
+
+    def __str__(self):
+        return f'{self.acao} - {self.entidade} ({self.id_registro})'
+
+class FilaEmail(models.Model):
+    destinatario = models.EmailField()
+    assunto = models.CharField(max_length=200)
+    corpo_html = models.TextField()
+    status_envio = models.CharField(
+        max_length=20,
+        default='PENDENTE',
+    )
+    tentativas = models.PositiveSmallIntegerField(default=0)
+    dt_criacao = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'tb_fila_email'
+
+    def __str__(self):
+        return f'{self.destinatario} - {self.status_envio}'
