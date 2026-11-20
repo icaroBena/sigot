@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { tccsApi } from '../../api/tccs';
 import type { Tcc } from '../../types/tcc';
+import AtasTcc from '../atas/AtasTcc';
 import CancelarTccModal from './CancelarTccModal';
 import SubstituirOrientadorModal from './SubstituirOrientadorModal';
 import TccFicha from './TccFicha';
@@ -73,6 +74,15 @@ export default function TccDetalhePage() {
               </Button>
             </div>
           )}
+
+          {/* UC_006: só o orientador titular valida/devolve (FA01). */}
+          <AtasTcc
+            idTcc={tcc.id}
+            podeRegistrar={usuario?.id === tcc.id_aluno}
+            ehOrientador={usuario?.id === tcc.orientador?.id}
+            temOrientador={!!tcc.orientador}
+            onAlterado={carregar}
+          />
         </>
       )}
 

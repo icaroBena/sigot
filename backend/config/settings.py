@@ -138,6 +138,10 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+# Arquivos gerados (Atas e Declarações em PDF do UC_009). Não são servidos
+# publicamente: o download passa por views com permissão.
+MEDIA_ROOT = BASE_DIR / 'media'
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
@@ -183,3 +187,16 @@ FRONTEND_URL = config(
     'FRONTEND_URL',
     default='http://localhost:5173',
 )
+
+# UC_008: integração com a Google Calendar API (OAuth 2.0).
+# Sem GOOGLE_CLIENT_ID/SECRET a integração fica desligada e o SIGOT
+# continua usando só o .ics e o link "Adicionar ao Google Agenda".
+GOOGLE_CLIENT_ID = config('GOOGLE_CLIENT_ID', default='')
+GOOGLE_CLIENT_SECRET = config('GOOGLE_CLIENT_SECRET', default='')
+GOOGLE_REDIRECT_URI = config(
+    'GOOGLE_REDIRECT_URI',
+    default='http://localhost:8000/api/v1/google/callback/',
+)
+
+# Chave Fernet para cifrar tokens no banco (core/cripto.py).
+TOKENS_FERNET_KEY = config('TOKENS_FERNET_KEY', default='')

@@ -23,6 +23,9 @@ interface Formulario {
   id_curso: string;
   id_docente_resp: string;
   ind_nivel_tcc: '' | 'TCC1' | 'TCC2';
+  dt_limite_notas: string; // decisão de escopo 7; usada pelo UC_008
+  dt_inicio_letivo: string; // UC_006 RN01
+  dt_fim_letivo: string;
   ts_modificacao?: string;
 }
 
@@ -37,6 +40,9 @@ function paraFormulario(turma: Turma | null, idUsuario: number): Formulario {
       id_curso: '',
       id_docente_resp: String(idUsuario),
       ind_nivel_tcc: '',
+      dt_limite_notas: '',
+      dt_inicio_letivo: '',
+      dt_fim_letivo: '',
     };
   }
 
@@ -47,6 +53,9 @@ function paraFormulario(turma: Turma | null, idUsuario: number): Formulario {
     id_curso: String(turma.id_curso),
     id_docente_resp: String(turma.id_docente_resp),
     ind_nivel_tcc: turma.ind_nivel_tcc,
+    dt_limite_notas: turma.dt_limite_notas ?? '',
+    dt_inicio_letivo: turma.dt_inicio_letivo ?? '',
+    dt_fim_letivo: turma.dt_fim_letivo ?? '',
     ts_modificacao: turma.ts_modificacao,
   };
 }
@@ -136,6 +145,9 @@ export default function TurmaFormModal({
       id_curso: Number(form.id_curso),
       id_docente_resp: Number(form.id_docente_resp),
       ind_nivel_tcc: form.ind_nivel_tcc as 'TCC1' | 'TCC2',
+      dt_limite_notas: form.dt_limite_notas || null,
+      dt_inicio_letivo: form.dt_inicio_letivo || null,
+      dt_fim_letivo: form.dt_fim_letivo || null,
     };
 
     try {
@@ -326,6 +338,51 @@ export default function TurmaFormModal({
                     A turma já possui estudantes matriculados; o nível não pode ser alterado.
                   </Form.Text>
                 )}
+              </Form.Group>
+            </Col>
+
+            <Col md={6}>
+              <Form.Group controlId="dt-inicio-letivo">
+                <Form.Label>Início do período letivo</Form.Label>
+                <Form.Control
+                  type="date"
+                  value={form.dt_inicio_letivo}
+                  onChange={(e) => alterar('dt_inicio_letivo', e.target.value)}
+                  isInvalid={!!erros.dt_inicio_letivo}
+                />
+                <Form.Control.Feedback type="invalid">{erros.dt_inicio_letivo}</Form.Control.Feedback>
+              </Form.Group>
+            </Col>
+
+            <Col md={6}>
+              <Form.Group controlId="dt-fim-letivo">
+                <Form.Label>Fim do período letivo</Form.Label>
+                <Form.Control
+                  type="date"
+                  value={form.dt_fim_letivo}
+                  onChange={(e) => alterar('dt_fim_letivo', e.target.value)}
+                  isInvalid={!!erros.dt_fim_letivo}
+                />
+                <Form.Control.Feedback type="invalid">{erros.dt_fim_letivo}</Form.Control.Feedback>
+                <Form.Text muted>As atas de reunião precisam estar dentro deste período.</Form.Text>
+              </Form.Group>
+            </Col>
+
+            <Col md={6}>
+              <Form.Group controlId="dt-limite-notas">
+                <Form.Label>Data final de lançamento de notas</Form.Label>
+                <Form.Control
+                  type="date"
+                  value={form.dt_limite_notas}
+                  onChange={(e) => alterar('dt_limite_notas', e.target.value)}
+                  isInvalid={!!erros.dt_limite_notas}
+                />
+                <Form.Control.Feedback type="invalid">
+                  {erros.dt_limite_notas}
+                </Form.Control.Feedback>
+                <Form.Text muted>
+                  Necessária para agendar bancas (TCC2: defesa até 15 dias antes).
+                </Form.Text>
               </Form.Group>
             </Col>
 

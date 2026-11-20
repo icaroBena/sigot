@@ -55,6 +55,44 @@ export const MSG = {
       'Atenção: Informe ao menos uma área de interesse ou linha de pesquisa para salvar o perfil de orientação.',
   },
 
+  // UC_006 - Atas de Orientação e Assiduidade (seção 12)
+  ata: {
+    MSG01:
+      'Ata de orientação registrada com sucesso! Um e-mail de confirmação foi enviado para você e para o seu orientador.',
+    MSG02: 'Ata de reunião validada e homologada com sucesso!',
+    MSG03: 'Ata devolvida ao estudante para ajustes. Uma notificação foi enviada por e-mail.',
+    MSG04: 'Data inválida: Não é permitido registrar atas de reuniões com data futura.',
+    MSG05:
+      'Operação bloqueada: Esta ata já foi formalmente validada pelo orientador e não pode ser modificada.',
+  },
+
+  // UC_007 - Manter Critérios de Avaliação (seção 10)
+  instrumento: {
+    M01: 'Instrumento e critérios de avaliação cadastrados com sucesso!',
+    M02: 'Planilha de critérios atualizada com sucesso para as próximas bancas.',
+    M03: 'Confirma a inativação deste instrumento de avaliação?',
+    M04: 'Instrumento de avaliação inativado com sucesso.',
+    M05:
+      'Erro de validação matemática: A soma das pontuações/pesos dos critérios deve totalizar exatamente 10,00 pontos (ou 100%).',
+    M06: 'Atenção: Adicione ao menos um critério avaliativo antes de salvar o instrumento.',
+    M07: 'Erro de concorrência: Este instrumento foi modificado em outra sessão. A tela foi recarregada.',
+  },
+
+  // UC_008 - Agendar Banca Examinadora (seção 12)
+  banca: {
+    MSG01:
+      'Banca examinadora agendada com sucesso! Os convites por e-mail e o evento de calendário (.ics / Google Agenda) foram enviados aos participantes.',
+    MSG02: 'Dados do agendamento da banca atualizados com sucesso. Os participantes foram notificados.',
+    MSG03:
+      'Agendamento bloqueado (Regra TCC2): A defesa de TCC2 deve ocorrer com no mínimo 15 dias de antecedência do encerramento de notas para permitir correções da banca e emissão da ficha catalográfica na biblioteca.',
+  },
+
+  // UC_009 - Avaliar Defesa e Emitir Documentação (seção 12)
+  defesa: {
+    MSG04: 'Valor inválido: A nota atribuída ao critério deve estar compreendida entre 0,00 e o limite máximo parametrizado.',
+    MSG05: 'Conexão restabelecida: Suas notas parciais foram sincronizadas automaticamente com segurança.',
+  },
+
   // UC_002 - Gerenciar Matrículas e Auto-inscrição
   matricula: {
     codigoInvalido:

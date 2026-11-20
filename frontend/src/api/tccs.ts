@@ -4,7 +4,10 @@ import type { Pagina } from './turmas';
 import type {
   MeuTcc,
   OrientadorAtivo,
+  PainelMatch,
+  PerfilAcademico,
   PerfilDocente,
+  PreviaLattes,
   RespostaTcc,
   RespostaVinculo,
   Tcc,
@@ -63,4 +66,30 @@ export const docentesApi = {
     api
       .put<{ mensagem: string; perfil: PerfilDocente }>('/docentes/perfil/', dados)
       .then((r) => r.data),
+
+  // UC_005 P4: prévia da importação (não grava)
+  lattesPrevia: (arquivo: File) => {
+    const form = new FormData();
+    form.append('arquivo', arquivo);
+    return api.post<PreviaLattes>('/docentes/perfil/lattes/previa/', form).then((r) => r.data);
+  },
+
+  // UC_005 P5/P6: confirma; `areas` = áreas novas escolhidas
+  lattesConfirmar: (arquivo: File, areas: string[]) => {
+    const form = new FormData();
+    form.append('arquivo', arquivo);
+    form.append('areas', JSON.stringify(areas));
+    return api
+      .post<{ mensagem: string; perfil: PerfilDocente; avisos: string[] }>('/docentes/perfil/lattes/confirmar/', form)
+      .then((r) => r.data);
+  },
+
+  perfilAcademico: (id: number) =>
+    api.get<PerfilAcademico>(`/docentes/${id}/perfil-academico/`).then((r) => r.data),
+};
+
+// UC_005 FA01 (somente recomendação; não vincula)
+export const matchApi = {
+  painel: (area?: string) =>
+    api.get<PainelMatch>('/match/painel/', { params: area ? { area } : {} }).then((r) => r.data),
 };

@@ -1,5 +1,7 @@
 from django.urls import path
 
+from atas.views import AtasDoTccView
+
 from .views import (
     MeuTccView,
     SubstituirOrientadorView,
@@ -14,6 +16,7 @@ urlpatterns = [
     path('meu/', MeuTccView.as_view(), name='tcc-meu'),
     path('<int:pk>/', TccDetailView.as_view(), name='tcc-detail'),
     path('<int:pk>/cancelar/', TccCancelarView.as_view(), name='tcc-cancelar'),
+    path('<int:pk>/atas/', AtasDoTccView.as_view(), name='tcc-atas'),  # UC_006
     path(
         '<int:pk>/vinculo-orientacao/',
         VinculoOrientacaoView.as_view(),

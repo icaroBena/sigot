@@ -9,8 +9,15 @@ from .views import (
     MatriculasTurmaView,
     RemoverMatriculaView,
 )
+from atas.views import AssiduidadeTurmaView
 
 urlpatterns = [
+    # UC_006, FA02: Monitor de Assiduidade da Turma
+    path(
+        '<int:pk>/assiduidade/',
+        AssiduidadeTurmaView.as_view(),
+        name='turma-assiduidade',
+    ),
 
 path(
     '<int:pk>/matriculas/<int:id_aluno>/remover/',

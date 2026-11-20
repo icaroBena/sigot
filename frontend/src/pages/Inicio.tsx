@@ -14,6 +14,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { matriculasApi } from '../api/matriculas';
 import AutoInscricaoModal from './matriculas/AutoInscricaoModal';
+import AlertasSobrecarga from './dashboards/AlertasSobrecarga';
 import type { MinhaMatricula } from '../types/matricula';
 import { MSG } from '../messages';
 
@@ -77,8 +78,30 @@ export default function Inicio() {
         </Col>
       </Row>
 
+      {ehDocente && <AlertasSobrecarga />}
+
       {(ehDocente || ehAluno) && (
         <Row className="mb-4 g-3">
+          <Col md={6} lg={4}>
+            <Card className="h-100">
+              <Card.Body className="d-flex flex-column">
+                <Card.Title>Mural Digital de TCC2</Card.Title>
+                <Card.Text>
+                  {ehAluno
+                    ? 'Aprovado em TCC2? Publique seu trabalho na vitrine do campus.'
+                    : 'Vitrine pública dos TCC2 aprovados (modo TV).'}
+                </Card.Text>
+                <div className="mt-auto d-flex flex-wrap gap-2">
+                  <Button variant="outline-primary" href="/mural-tcc" target="_blank">Ver mural</Button>
+                  {ehAluno && <Button onClick={() => navigate('/mural/publicar')}>Publicar</Button>}
+                  {ehProfessorDisciplina && (
+                    <Button variant="outline-secondary" onClick={() => navigate('/mural/moderacao')}>Moderar</Button>
+                  )}
+                </div>
+              </Card.Body>
+            </Card>
+          </Col>
+
           {ehAluno && (
             <Col md={6} lg={4}>
               <Card className="h-100">
@@ -112,8 +135,79 @@ export default function Inicio() {
             </Col>
           )}
 
+          <Col md={6} lg={4}>
+            <Card className="h-100">
+              <Card.Body className="d-flex flex-column">
+                <Card.Title>Google Agenda</Card.Title>
+                <Card.Text>Receba as bancas direto na sua agenda Google (opcional).</Card.Text>
+                <Button className="mt-auto" variant="outline-primary" onClick={() => navigate('/integracoes')}>
+                  Configurar
+                </Button>
+              </Card.Body>
+            </Card>
+          </Col>
+
+          <Col md={6} lg={4}>
+            <Card className="h-100">
+              <Card.Body className="d-flex flex-column">
+                <Card.Title>Match Aluno-Orientador</Card.Title>
+                <Card.Text>
+                  {ehAluno
+                    ? 'Veja os orientadores mais compatíveis com o seu tema.'
+                    : 'Alunos sem orientador e recomendações por afinidade.'}
+                </Card.Text>
+                <Button className="mt-auto" variant="outline-primary" onClick={() => navigate('/match')}>
+                  Abrir painel
+                </Button>
+              </Card.Body>
+            </Card>
+          </Col>
+
+          <Col md={6} lg={4}>
+            <Card className="h-100">
+              <Card.Body className="d-flex flex-column">
+                <Card.Title>{ehProfessorDisciplina ? 'Bancas Examinadoras' : 'Minhas Bancas'}</Card.Title>
+                <Card.Text>
+                  {ehProfessorDisciplina
+                    ? 'Agende defesas, componha a banca e envie os convites.'
+                    : 'Defesas de TCC em que você participa.'}
+                </Card.Text>
+                <Button className="mt-auto" variant="outline-primary" onClick={() => navigate('/bancas')}>
+                  {ehProfessorDisciplina ? 'Gerenciar bancas' : 'Ver bancas'}
+                </Button>
+              </Card.Body>
+            </Card>
+          </Col>
+
+          {ehProfessorDisciplina && (
+            <Col md={6} lg={4}>
+              <Card className="h-100">
+                <Card.Body className="d-flex flex-column">
+                  <Card.Title>Instrumentos de Avaliação</Card.Title>
+                  <Card.Text>
+                    Planilhas, critérios e pesos usados pelas bancas de defesa.
+                  </Card.Text>
+                  <Button className="mt-auto" variant="outline-primary" onClick={() => navigate('/instrumentos')}>
+                    Configurar critérios
+                  </Button>
+                </Card.Body>
+              </Card>
+            </Col>
+          )}
+
           {ehDocente && (
             <>
+              <Col md={6} lg={4}>
+                <Card className="h-100 border-primary">
+                  <Card.Body className="d-flex flex-column">
+                    <Card.Title>Painel de Indicadores</Card.Title>
+                    <Card.Text>Dashboard do seu perfil e os 5 relatórios gerenciais (PDF/CSV).</Card.Text>
+                    <Button className="mt-auto" onClick={() => navigate('/dashboard')}>
+                      Abrir painel
+                    </Button>
+                  </Card.Body>
+                </Card>
+              </Col>
               <Col md={6} lg={4}>
                 <Card className="h-100">
                   <Card.Body className="d-flex flex-column">

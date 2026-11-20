@@ -78,6 +78,7 @@ export default function TccsListaPage() {
                     <th>Modalidade</th>
                     <th>Orientador</th>
                     <th>Coorientador</th>
+                    <th>Atas pendentes</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -98,6 +99,13 @@ export default function TccsListaPage() {
                         )}
                       </td>
                       <td>{tcc.coorientador?.nome ?? '—'}</td>
+                      <td>
+                        {tcc.qtd_atas_pendentes > 0 ? (
+                          <Badge bg="info">{tcc.qtd_atas_pendentes}</Badge>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
                       <td>
                         <Button size="sm" variant="outline-primary" onClick={() => navigate(`/tccs/${tcc.id}`)}>
                           Ver

@@ -49,6 +49,8 @@ class TrabalhoTccSerializer(serializers.ModelSerializer):
 
     orientador = serializers.SerializerMethodField()
     coorientador = serializers.SerializerMethodField()
+    # UC_006 FA01: atas aguardando o orientador.
+    qtd_atas_pendentes = serializers.SerializerMethodField()
 
     # Entrada: o orientador vai para tb_vinculo_orientacao (decisão 5).
     id_orientador = serializers.IntegerField(write_only=True, required=False)
@@ -82,6 +84,7 @@ class TrabalhoTccSerializer(serializers.ModelSerializer):
             'txt_resumo',
             'orientador',
             'coorientador',
+            'qtd_atas_pendentes',
             'id_orientador',
             'id_coorientador',
             'ind_ativo',
@@ -98,6 +101,11 @@ class TrabalhoTccSerializer(serializers.ModelSerializer):
 
     def get_coorientador(self, obj):
         return resumo_docente(obj.vinculo_ativo('COORIENTADOR'))
+
+    def get_qtd_atas_pendentes(self, obj):
+        if obj.pk is None:
+            return 0
+        return obj.atas.filter(status_ata='PENDENTE_VALIDACAO').count()
 
     def validate_txt_titulo(self, valor):
         valor = valor.strip()

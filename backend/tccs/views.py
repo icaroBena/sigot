@@ -13,7 +13,7 @@ from core.exceptions import ErroDeRegra
 from core.permissions import PERFIS_DOCENTES, tem_perfil
 from turmas.models import Turma
 
-from . import messages, services
+from . import match, messages, services
 from .models import TrabalhoTcc
 from .serializers import (
     IndicarOrientadorSerializer,
@@ -313,6 +313,49 @@ class OrientadoresAtivosView(APIView):
             resultado.sort(key=lambda d: d['nome'].lower())
 
         return Response(resultado)
+
+
+class MatchPainelView(APIView):
+    """UC_005 FA01: GET /api/v1/match/painel/?area= (somente recomendação).
+
+    - Aluno: área do seu TCC ativo (ou ?area=) e ranking de orientadores.
+    - Docentes: ranking por ?area= (diretório) e a aba "Alunos sem orientador"
+      com as 3 melhores sugestões para cada aluno.
+    Nada é gravado: o vínculo continua sendo feito no UC_004.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        perfis = perfis_do_usuario(request.user)
+        area = request.query_params.get('area', '').strip()
+        ano = periodo = None
+        tcc_ativo = None
+
+        if 'ALUNO' in perfis:
+            matricula = services.matricula_atual(request.user)
+            if matricula:
+                ano = matricula.id_turma.ano_letivo
+                periodo = matricula.id_turma.periodo_letivo
+                tcc_ativo = matricula.trabalhos.filter(ind_ativo=True).first()
+                if not area and tcc_ativo:
+                    area = tcc_ativo.txt_area_interesse
+
+        orientador_atual = tcc_ativo.vinculo_ativo('ORIENTADOR') if tcc_ativo else None
+
+        dados = {
+            'area_utilizada': area,
+            'tem_tcc': tcc_ativo is not None,
+            'tem_orientador': orientador_atual is not None,
+            'id_orientador_atual': orientador_atual.id_docente_id if orientador_atual else None,
+            'recomendacoes': match.ranquear(area, ano, periodo),
+            'alunos_sem_orientador': None,
+        }
+
+        if perfis & set(PERFIS_DOCENTES):
+            dados['alunos_sem_orientador'] = match.alunos_sem_orientador(request.user, perfis)
+
+        return Response(dados)
 
 
 class VinculoOrientacaoView(APIView):

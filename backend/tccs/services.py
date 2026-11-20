@@ -246,10 +246,13 @@ def substituir_orientador(tcc, novo, motivo):
 def tcc_tem_movimentacao(tcc):
     """UC_003, FA3: o trabalho tem atas homologadas ou banca agendada?
 
-    PENDENTE: os apps `atas` (UC_006) e `bancas` (UC_008) ainda não têm
-    models. Ao criá-los, consultar aqui.
+    - Atas (UC_006): atas VALIDADAS do trabalho.
+    - Bancas (UC_008): banca AGENDADA, EM_ANDAMENTO ou CONCLUIDA.
     """
-    return False
+    return (
+        tcc.atas.filter(status_ata='VALIDADA').exists()
+        or tcc.bancas.filter(status_banca__in=['AGENDADA', 'EM_ANDAMENTO', 'CONCLUIDA']).exists()
+    )
 
 
 def criar_tcc(matricula, dados, orientador, coorientador):

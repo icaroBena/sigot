@@ -41,8 +41,10 @@ class PerfilDocenteSerializer(serializers.ModelSerializer):
             'txt_linhas_pesquisa',
             'areas',
             'dt_atualizacao',
+            'dados_lattes',
+            'dt_importacao_lattes',
         ]
-        read_only_fields = ['dt_atualizacao']
+        read_only_fields = ['dt_atualizacao', 'dados_lattes', 'dt_importacao_lattes']
         extra_kwargs = {
             'url_lattes': {
                 'required': True,

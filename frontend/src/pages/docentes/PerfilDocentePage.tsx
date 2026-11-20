@@ -5,9 +5,11 @@ import { useNavigate } from 'react-router-dom';
 import { docentesApi } from '../../api/tccs';
 import { MSG } from '../../messages';
 import type { PerfilDocente } from '../../types/tcc';
+import ImportarLattesCard from './ImportarLattesCard';
 
 // UC_005 P1-P6: "Meu Perfil Acadêmico / Áreas de Orientação".
-// Decisão de escopo 4: Lattes obrigatório e digitado manualmente (sem importação).
+// Decisão de escopo 4: Lattes obrigatório. Pode ser digitado ou vir do XML
+// exportado pelo próprio docente (ImportarLattesCard); a edição manual segue livre.
 const REGEX_LATTES = /^(?:https?:\/\/)?(?:www\.)?lattes\.cnpq\.br\/\d{16}\/?$|^\d{16}$/;
 
 const VAZIO: PerfilDocente = { titulacao: '', url_lattes: '', txt_linhas_pesquisa: '', areas: [] };
@@ -108,8 +110,21 @@ export default function PerfilDocentePage() {
       {carregando ? (
         <div className="text-center my-5"><Spinner animation="border" /></div>
       ) : (
+        <>
+        <ImportarLattesCard
+          onImportado={(atualizado, mensagem, avisos) => {
+            setPerfil({ ...VAZIO, ...atualizado });
+            setErros({});
+            setSucesso([mensagem, ...avisos].join(' '));
+          }}
+        />
         <Card>
           <Card.Body>
+            {perfil.dt_importacao_lattes && (
+              <p className="small text-muted">
+                Última importação do Lattes: {new Date(perfil.dt_importacao_lattes).toLocaleString('pt-BR')}
+              </p>
+            )}
             {!perfil.url_lattes && (
               <Alert variant="warning">
                 Sem o Currículo Lattes você não aparece na lista de orientadores.
@@ -205,6 +220,7 @@ export default function PerfilDocentePage() {
             </Form>
           </Card.Body>
         </Card>
+        </>
       )}
     </Container>
   );

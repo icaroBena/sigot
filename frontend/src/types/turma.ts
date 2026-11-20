@@ -12,6 +12,8 @@ export interface Turma {
   ind_nivel_tcc: 'TCC1' | 'TCC2';
   cod_acesso_classroom: string;
   dt_limite_notas: string | null;
+  dt_inicio_letivo: string | null; // UC_006 RN01
+  dt_fim_letivo: string | null;
   ind_ativo: boolean;
   ts_modificacao: string;
   qtd_matriculados: number;
@@ -27,6 +29,8 @@ export interface TurmaPayload {
   id_docente_resp: number;
   ind_nivel_tcc: 'TCC1' | 'TCC2';
   dt_limite_notas?: string | null;
+  dt_inicio_letivo?: string | null;
+  dt_fim_letivo?: string | null;
   ts_modificacao?: string;
 }
 

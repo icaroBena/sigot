@@ -48,6 +48,8 @@ class TurmaSerializer(serializers.ModelSerializer):
             'ind_nivel_tcc',
             'cod_acesso_classroom',
             'dt_limite_notas',
+            'dt_inicio_letivo',
+            'dt_fim_letivo',
             'ind_ativo',
             'ts_modificacao',
             'qtd_matriculados',
@@ -129,6 +131,20 @@ class TurmaSerializer(serializers.ModelSerializer):
             ofertas_existentes = ofertas_existentes.exclude(
                 pk=instancia.pk
             )
+
+        # Período letivo (usado pela RN01 do UC_006): as duas datas juntas e em ordem.
+        inicio = dados.get('dt_inicio_letivo', instancia.dt_inicio_letivo if instancia else None)
+        fim = dados.get('dt_fim_letivo', instancia.dt_fim_letivo if instancia else None)
+        if (inicio is None) != (fim is None):
+            raise serializers.ValidationError({
+                'dt_inicio_letivo' if inicio is None else 'dt_fim_letivo': [
+                    'Informe o início e o fim do período letivo juntos.'
+                ],
+            })
+        if inicio and fim and inicio > fim:
+            raise serializers.ValidationError({
+                'dt_fim_letivo': ['O fim do período letivo deve ser igual ou posterior ao início.'],
+            })
 
         # RN02 / FE01: unicidade (cod_turma, ano_letivo, periodo_letivo).
         if ofertas_existentes.exists():

@@ -50,14 +50,26 @@ def matricular(aluno, turma, tipo_ingresso):
 
 
 def turma_tem_movimentacao(turma):
-    """UC_001, RN05: a turma tem atas de orientação ou bancas vinculadas?
+    """UC_001, RN05: a turma tem atas homologadas ou bancas vinculadas?
 
-    Os apps `atas` (UC_006) e `bancas` (UC_008) ainda não têm models.
-    Enquanto isso, nenhuma turma tem movimentação e a inativação é liberada.
-    PENDENTE: ao criar esses models, consultar aqui atas homologadas e
-    bancas agendadas ativas da turma.
+    - Atas (UC_006): atas VALIDADAS dos trabalhos da turma.
+    - Bancas (UC_008): bancas AGENDADAS, EM_ANDAMENTO ou CONCLUIDAS da turma.
     """
-    return False
+    # Import local: atas/bancas dependem de tccs, que depende de turmas.
+    from atas.models import AtaReuniao
+    from bancas.models import BancaDefesa
+
+    tem_ata = AtaReuniao.objects.filter(
+        id_tcc__id_matricula__id_turma=turma,
+        status_ata='VALIDADA',
+    ).exists()
+
+    tem_banca = BancaDefesa.objects.filter(
+        id_tcc__id_matricula__id_turma=turma,
+        status_banca__in=['AGENDADA', 'EM_ANDAMENTO', 'CONCLUIDA'],
+    ).exists()
+
+    return tem_ata or tem_banca
 
 
 def remover_matricula(turma, id_aluno, justificativa):

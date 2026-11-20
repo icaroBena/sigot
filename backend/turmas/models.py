@@ -69,6 +69,11 @@ class Turma(ModeloBase):
         blank=True
     )
 
+    # UC_006 RN01: período letivo da turma. Opcionais para não quebrar
+    # turmas antigas; quando preenchidos, limitam a data das atas.
+    dt_inicio_letivo = models.DateField(null=True, blank=True)
+    dt_fim_letivo = models.DateField(null=True, blank=True)
+
     class Meta:
         db_table = 'tb_turma'
         ordering = ['-ano_letivo', 'periodo_letivo', 'cod_turma']

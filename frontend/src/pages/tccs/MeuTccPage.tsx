@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Alert, Button, Card, Container, Spinner } from 'react-bootstrap';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { tccsApi } from '../../api/tccs';
 import type { MeuTcc, RespostaTcc } from '../../types/tcc';
+import AtasTcc from '../atas/AtasTcc';
 import CancelarTccModal from './CancelarTccModal';
 import TccFicha from './TccFicha';
 import TccFormModal from './TccFormModal';
@@ -11,6 +12,9 @@ import TccFormModal from './TccFormModal';
 // UC_003 - aba "Meu TCC" do aluno.
 export default function MeuTccPage() {
   const navigate = useNavigate();
+  // UC_005 A1.4: orientador pré-selecionado no painel de Match (?orientador=ID).
+  const [parametros] = useSearchParams();
+  const orientadorInicial = Number(parametros.get('orientador')) || null;
 
   const [dados, setDados] = useState<MeuTcc | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -36,6 +40,11 @@ export default function MeuTccPage() {
   useEffect(() => {
     carregar();
   }, []);
+
+  // Veio do Match e ainda não tem TCC: abre o cadastro com o orientador escolhido.
+  useEffect(() => {
+    if (orientadorInicial && dados?.matricula && !dados.tcc) setMostrarForm(true);
+  }, [orientadorInicial, dados]);
 
   function aoSalvar(resposta: RespostaTcc) {
     setMostrarForm(false);
@@ -88,6 +97,14 @@ export default function MeuTccPage() {
               Cancelar Registro de Proposta
             </Button>
           </div>
+
+          {/* UC_006: "Minhas Orientações / Atas de Reunião" */}
+          <AtasTcc
+            idTcc={tcc.id}
+            podeRegistrar
+            ehOrientador={false}
+            temOrientador={!!tcc.orientador}
+          />
         </>
       )}
 
@@ -96,6 +113,7 @@ export default function MeuTccPage() {
           show={mostrarForm}
           tcc={tcc}
           matricula={matricula}
+          orientadorInicial={orientadorInicial}
           onHide={() => setMostrarForm(false)}
           onSalvo={aoSalvar}
         />

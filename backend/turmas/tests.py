@@ -154,6 +154,30 @@ class ManterTurmasTests(APITestCase):
         self.assertEqual(resposta.status_code, 422)
         self.assertEqual(resposta.data['detail'], messages.TURMA_M06)
 
+    # Período letivo (usado pela RN01 do UC_006) -------------------
+    def test_periodo_letivo_exige_as_duas_datas(self):
+        resposta = self.client.post(self.url_lista, self.dados(dt_inicio_letivo='2026-08-01'), format='json')
+
+        self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('dt_fim_letivo', resposta.data)
+
+    def test_periodo_letivo_com_fim_antes_do_inicio_e_recusado(self):
+        resposta = self.client.post(
+            self.url_lista,
+            self.dados(dt_inicio_letivo='2026-12-01', dt_fim_letivo='2026-08-01'),
+            format='json',
+        )
+        self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_periodo_letivo_valido_e_gravado(self):
+        resposta = self.client.post(
+            self.url_lista,
+            self.dados(dt_inicio_letivo='2026-08-01', dt_fim_letivo='2026-12-15'),
+            format='json',
+        )
+        self.assertEqual(resposta.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(resposta.data['turma']['dt_fim_letivo'], '2026-12-15')
+
     # FA3 ----------------------------------------------------------
     def test_inativa_turma_com_m04(self):
         turma = self.criar_turma()

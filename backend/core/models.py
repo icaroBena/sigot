@@ -50,6 +50,15 @@ class FilaEmail(models.Model):
     tentativas = models.PositiveSmallIntegerField(default=0)
     dt_criacao = models.DateTimeField(auto_now_add=True)
 
+    # UC_008 (RN05): convite com .ics e lembrete 24h antes da defesa.
+    anexo_ics = models.TextField(blank=True)
+    dt_agendamento = models.DateTimeField(null=True, blank=True)  # só envia a partir daqui
+    chave_referencia = models.CharField(max_length=60, blank=True, db_index=True)
+
+    # UC_009: anexo binário (PDF) guardado em MEDIA_ROOT (caminho relativo).
+    anexo_arquivo = models.CharField(max_length=255, blank=True)
+    anexo_nome = models.CharField(max_length=120, blank=True)
+
     class Meta:
         db_table = 'tb_fila_email'
 

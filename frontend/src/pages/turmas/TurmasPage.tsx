@@ -318,6 +318,14 @@ export default function TurmasPage() {
                           size="sm"
                           variant="outline-primary"
                           className="me-1"
+                          onClick={() => navigate(`/turmas/${turma.id}/assiduidade`)}
+                        >
+                          Assiduidade
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline-primary"
+                          className="me-1"
                           onClick={() => abrirEdicao(turma)}
                         >
                           Editar

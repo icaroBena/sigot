@@ -19,6 +19,7 @@ interface Props {
   show: boolean;
   tcc: Tcc | null; // null = cadastro
   matricula: MatriculaAtual;
+  orientadorInicial?: number | null; // UC_005 A1.4: vindo do painel de Match
   onHide: () => void;
   onSalvo: (resposta: RespostaTcc) => void;
 }
@@ -94,7 +95,7 @@ function validar(f: Formulario, editando: boolean): Erros {
   return erros;
 }
 
-export default function TccFormModal({ show, tcc, matricula, onHide, onSalvo }: Props) {
+export default function TccFormModal({ show, tcc, matricula, orientadorInicial, onHide, onSalvo }: Props) {
   const editando = tcc !== null;
 
   const [form, setForm] = useState<Formulario>(paraFormulario(tcc));
@@ -106,11 +107,13 @@ export default function TccFormModal({ show, tcc, matricula, onHide, onSalvo }: 
 
   useEffect(() => {
     if (!show) return;
-    setForm(paraFormulario(tcc));
+    const inicial = paraFormulario(tcc);
+    if (!tcc && orientadorInicial) inicial.id_orientador = String(orientadorInicial);
+    setForm(inicial);
     setErros({});
     setErro('');
     setAviso('');
-  }, [show, tcc]);
+  }, [show, tcc, orientadorInicial]);
 
   // UC_004 P2: lista de docentes com carga; reordena pela área digitada.
   useEffect(() => {
