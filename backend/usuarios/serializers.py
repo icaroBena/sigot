@@ -5,8 +5,107 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from rest_framework import serializers
 
+import re
+
 from core.models import Curso
-from .models import Usuario
+from . import messages
+from .models import DocenteAreaInteresse, PerfilDocente, Usuario
+
+
+REGEX_LATTES = re.compile(
+    r'^(?:https?://)?(?:www\.)?lattes\.cnpq\.br/(\d{16})/?$|^(\d{16})$'
+)
+
+
+def normalizar_lattes(valor):
+    """Aceita link ou ID de 16 dígitos e grava https://lattes.cnpq.br/ID16."""
+    achado = REGEX_LATTES.match((valor or '').strip())
+    if not achado:
+        return None
+    return f'https://lattes.cnpq.br/{achado.group(1) or achado.group(2)}'
+
+
+class PerfilDocenteSerializer(serializers.ModelSerializer):
+    """UC_005 P2/P6: TXT_URL_LATTES, TAG_AREAS_INTERESSE, TXT_LINHAS_PESQUISA."""
+
+    areas = serializers.ListField(
+        child=serializers.CharField(max_length=80),
+        required=False,
+    )
+
+    class Meta:
+        model = PerfilDocente
+        fields = [
+            'titulacao',
+            'url_lattes',
+            'txt_linhas_pesquisa',
+            'areas',
+            'dt_atualizacao',
+        ]
+        read_only_fields = ['dt_atualizacao']
+        extra_kwargs = {
+            'url_lattes': {
+                'required': True,
+                'allow_blank': False,
+                'error_messages': {
+                    'required': messages.M_LATTES_INVALIDO,
+                    'blank': messages.M_LATTES_INVALIDO,
+                },
+            },
+        }
+
+    def to_representation(self, instancia):
+        dados = super().to_representation(instancia)
+        dados['areas'] = list(
+            DocenteAreaInteresse.objects
+            .filter(id_docente=instancia.id_docente)
+            .values_list('nom_area_tag', flat=True)
+        )
+        return dados
+
+    def validate_url_lattes(self, valor):
+        normalizado = normalizar_lattes(valor)
+        if normalizado is None:
+            raise serializers.ValidationError(messages.M_LATTES_INVALIDO)
+        return normalizado
+
+    def validate_areas(self, valor):
+        # Remove vazias e duplicadas (sem diferenciar maiúsculas).
+        vistas = set()
+        limpas = []
+        for area in valor:
+            area = ' '.join(area.split())
+            if area and area.lower() not in vistas:
+                vistas.add(area.lower())
+                limpas.append(area)
+        return limpas
+
+    def validate(self, dados):
+        areas = dados.get('areas', [])
+        linhas = (dados.get('txt_linhas_pesquisa') or '').strip()
+
+        # FE02: ao menos uma área ou linha de pesquisa.
+        if not areas and not linhas:
+            raise serializers.ValidationError({'areas': [messages.PERFIL_MSG03]})
+
+        dados['txt_linhas_pesquisa'] = linhas
+        return dados
+
+    def update(self, instancia, dados):
+        areas = dados.pop('areas', [])
+
+        with transaction.atomic():
+            for campo, valor in dados.items():
+                setattr(instancia, campo, valor)
+            instancia.save()
+
+            DocenteAreaInteresse.objects.filter(id_docente=instancia.id_docente).delete()
+            DocenteAreaInteresse.objects.bulk_create([
+                DocenteAreaInteresse(id_docente=instancia.id_docente, nom_area_tag=area)
+                for area in areas
+            ])
+
+        return instancia
 
 
 class CursoSerializer(serializers.ModelSerializer):

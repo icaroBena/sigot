@@ -22,6 +22,39 @@ export const MSG = {
       'Erro de sincronismo: Os dados desta turma foram modificados em outra sessão. A tela foi atualizada com as informações mais recentes.',
   },
 
+  // UC_003 - Manter Proposta de TCC (seção 10)
+  tcc: {
+    M01:
+      'Dados do TCC cadastrados com sucesso! O professor orientador indicado foi notificado por e-mail.',
+    M02:
+      'As informações do seu TCC foram atualizadas com sucesso.',
+    M03:
+      'Confirma o cancelamento desta proposta de TCC?',
+    M04:
+      'Proposta de TCC cancelada com sucesso.',
+    M05:
+      "Erro de validação: Para a modalidade 'Artigo Publicado', é obrigatório informar as Observações, o Link/URL válido e o código DOI.",
+    M06:
+      'Erro de seleção: O professor coorientador deve ser diferente do professor orientador principal.',
+    M07:
+      'Erro de sincronismo: Os dados deste TCC foram atualizados em outra sessão. Recarregue a tela e tente novamente.',
+  },
+
+  // UC_004 - Vincular Orientador e Validar Carga Docente (seção 12)
+  vinculo: {
+    // {LIMITE} vem de tb_parametro_sistema (LIMITE_IDEAL_ORIENTANDOS)
+    MSG02: (limite: number) =>
+      `Aviso Informativo: O docente selecionado já atingiu o limite ideal de ${limite} orientandos neste período letivo. O vínculo é permitido e será registrado com alerta informativo para a coordenação.`,
+    acimaDoLimite: 'Acima do limite ideal - Permitido com alerta',
+  },
+
+  // UC_005 - Perfil docente (seção 12)
+  perfil: {
+    MSG01: 'Perfil docente e áreas de interesse atualizados com sucesso!',
+    MSG03:
+      'Atenção: Informe ao menos uma área de interesse ou linha de pesquisa para salvar o perfil de orientação.',
+  },
+
   // UC_002 - Gerenciar Matrículas e Auto-inscrição
   matricula: {
     codigoInvalido:

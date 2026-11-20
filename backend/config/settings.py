@@ -177,3 +177,9 @@ DEFAULT_FROM_EMAIL = config(
     'DEFAULT_FROM_EMAIL',
     default='sigot@localhost',
 )
+
+# Endereço do frontend, usado nos links dos e-mails (ex.: UC_004, P6).
+FRONTEND_URL = config(
+    'FRONTEND_URL',
+    default='http://localhost:5173',
+)

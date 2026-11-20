@@ -23,6 +23,8 @@ export default function Inicio() {
 
   const ehAluno = temPerfil('ALUNO');
   const ehProfessorDisciplina = temPerfil('PROFESSOR_DISCIPLINA');
+  const ehDocente =
+    ehProfessorDisciplina || temPerfil('ORIENTADOR') || temPerfil('COORDENADOR_CURSO');
 
   const [matriculas, setMatriculas] = useState<MinhaMatricula[]>([]);
   const [carregando, setCarregando] = useState(ehAluno);
@@ -75,22 +77,71 @@ export default function Inicio() {
         </Col>
       </Row>
 
-      {ehProfessorDisciplina && (
-        <Row className="mb-4">
-          <Col md={6} lg={4}>
-            <Card>
-              <Card.Body>
-                <Card.Title>Gestão de Turmas</Card.Title>
-                <Card.Text>
-                  Veja suas turmas de TCC, copie o código de acesso e
-                  gerencie os alunos matriculados.
-                </Card.Text>
-                <Button variant="primary" onClick={() => navigate('/turmas')}>
-                  Abrir Gestão de Turmas
-                </Button>
-              </Card.Body>
-            </Card>
-          </Col>
+      {(ehDocente || ehAluno) && (
+        <Row className="mb-4 g-3">
+          {ehAluno && (
+            <Col md={6} lg={4}>
+              <Card className="h-100">
+                <Card.Body className="d-flex flex-column">
+                  <Card.Title>Meu TCC</Card.Title>
+                  <Card.Text>
+                    Cadastre e atualize os dados do seu trabalho e indique o orientador.
+                  </Card.Text>
+                  <Button className="mt-auto" onClick={() => navigate('/meu-tcc')}>
+                    Abrir Meu TCC
+                  </Button>
+                </Card.Body>
+              </Card>
+            </Col>
+          )}
+
+          {ehProfessorDisciplina && (
+            <Col md={6} lg={4}>
+              <Card className="h-100">
+                <Card.Body className="d-flex flex-column">
+                  <Card.Title>Gestão de Turmas</Card.Title>
+                  <Card.Text>
+                    Veja suas turmas de TCC, copie o código de acesso e
+                    gerencie os alunos e os projetos.
+                  </Card.Text>
+                  <Button className="mt-auto" onClick={() => navigate('/turmas')}>
+                    Abrir Gestão de Turmas
+                  </Button>
+                </Card.Body>
+              </Card>
+            </Col>
+          )}
+
+          {ehDocente && (
+            <>
+              <Col md={6} lg={4}>
+                <Card className="h-100">
+                  <Card.Body className="d-flex flex-column">
+                    <Card.Title>Meus Orientandos</Card.Title>
+                    <Card.Text>
+                      Trabalhos em que você é orientador ou coorientador.
+                    </Card.Text>
+                    <Button className="mt-auto" variant="outline-primary" onClick={() => navigate('/orientandos')}>
+                      Ver orientandos
+                    </Button>
+                  </Card.Body>
+                </Card>
+              </Col>
+              <Col md={6} lg={4}>
+                <Card className="h-100">
+                  <Card.Body className="d-flex flex-column">
+                    <Card.Title>Meu Perfil Acadêmico</Card.Title>
+                    <Card.Text>
+                      Lattes e áreas de interesse. Sem Lattes você não aparece como orientador.
+                    </Card.Text>
+                    <Button className="mt-auto" variant="outline-primary" onClick={() => navigate('/perfil-docente')}>
+                      Editar perfil
+                    </Button>
+                  </Card.Body>
+                </Card>
+              </Col>
+            </>
+          )}
         </Row>
       )}
 
@@ -162,7 +213,7 @@ export default function Inicio() {
         </>
       )}
 
-      {!ehAluno && !ehProfessorDisciplina && (
+      {!ehAluno && !ehDocente && (
         <Alert variant="info">
           As funcionalidades do seu perfil ainda estão em desenvolvimento.
         </Alert>

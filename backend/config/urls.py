@@ -17,6 +17,8 @@ urlpatterns = [
 
     path('api/v1/matriculas/', include('turmas.matriculas_urls'),),
 
+    path('api/v1/tccs/', include('tccs.urls')),
+
     path('api/v1/', include('usuarios.urls')),
     path(
         'api/v1/auth/login/',
