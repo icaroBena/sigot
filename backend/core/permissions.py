@@ -1,4 +1,12 @@
+
 from rest_framework.permissions import BasePermission
+
+
+PERFIS_DOCENTES = [
+    'ORIENTADOR',
+    'PROFESSOR_DISCIPLINA',
+    'COORDENADOR_CURSO',
+]
 
 
 def tem_perfil(*perfis):
@@ -7,6 +15,7 @@ def tem_perfil(*perfis):
 
         def has_permission(self, request, view):
             usuario = request.user
+
             return bool(
                 usuario
                 and usuario.is_authenticated

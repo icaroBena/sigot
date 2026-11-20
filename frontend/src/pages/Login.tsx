@@ -32,7 +32,7 @@ export default function Login() {
         {erro && <Alert variant='danger'>{erro}</Alert>}
         <Form onSubmit={enviar}>
           <Form.Group className='mb-3'>
-            <Form.Label>E-mail</Form.Label>
+            <Form.Label>Nome de usuário</Form.Label>
             <Form.Control type='email' value={email} onChange={(e) => setEmail(e.target.value)} required />
           </Form.Group>
           <Form.Group className='mb-3'>
