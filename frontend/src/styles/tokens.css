@@ -1,0 +1,72 @@
+/*
+ * Tokens visuais do SIGOT (DESIGN_SYSTEM.md, seções 5, 6, 7 e 17).
+ * Todas as cores, fontes, raios e sombras do sistema saem daqui.
+ * Não use hex soltos nas páginas: use estas variáveis.
+ */
+:root {
+  /* Verde UEA (primária) — tons tirados da logo da universidade */
+  --sg-verde-950: #062414;
+  --sg-verde-900: #0A3520;
+  --sg-verde-800: #004A22;
+  --sg-verde-700: #005828;
+  --sg-verde-600: #006931;
+  --sg-verde-500: #038E33;
+  --sg-verde-400: #00A400;
+  --sg-verde-300: #8FCBA3;
+  --sg-verde-200: #C3E3CC;
+  --sg-verde-100: #E2F2E7;
+  --sg-verde-50: #F1F9F3;
+  --sg-verde-claro-escuro: #BFE5CB;
+
+  /* Ocre (acento) */
+  --sg-ocre-700: #8A5A12;
+  --sg-ocre-600: #B7791F;
+  --sg-ocre-100: #F8EEDC;
+
+  /* Neutros */
+  --sg-cinza-950: #1C2321;
+  --sg-cinza-700: #4A5551;
+  --sg-cinza-600: #636D69;
+  --sg-cinza-500: #8A9590;
+  --sg-cinza-300: #C9D1CD;
+  --sg-cinza-200: #DDE3E0;
+  --sg-cinza-150: #E7ECE9;
+  --sg-cinza-100: #EEF2F0;
+  --sg-cinza-50: #F5F7F6;
+  --sg-branco: #FFFFFF;
+
+  /* Semânticas: texto/sólido · fundo · borda */
+  --sg-sucesso: #1E7A46;
+  --sg-sucesso-fundo: #E7F4EC;
+  --sg-sucesso-borda: #A8D5B9;
+  --sg-aviso: #7A4F00;
+  --sg-aviso-marca: #D99A00;
+  --sg-aviso-fundo: #FFF5DB;
+  --sg-aviso-borda: #F0D48A;
+  --sg-erro: #B42318;
+  --sg-erro-fundo: #FDECEA;
+  --sg-erro-borda: #F1B5AE;
+  --sg-info: #1F5F7A;
+  --sg-info-fundo: #E7F1F5;
+  --sg-info-borda: #A9CAD8;
+
+  /* Tipografia (fontes ainda não instaladas: valem os fallbacks) */
+  --sg-font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --sg-font-sans: 'Source Sans 3', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --sg-font-mono: ui-monospace, Consolas, 'Cascadia Mono', monospace;
+
+  /* Forma */
+  --sg-raio-sm: 4px;
+  --sg-raio-md: 6px;
+  --sg-raio-lg: 8px;
+  --sg-sombra-1: 0 4px 12px rgba(16, 35, 28, 0.08);
+  --sg-sombra-2: 0 16px 40px rgba(16, 35, 28, 0.16);
+  --sg-largura-padrao: 1200px;
+  --sg-largura-form: 800px;
+  --sg-largura-leitura: 720px;
+
+  /* Movimento */
+  --sg-dur-rapida: 120ms;
+  --sg-dur-media: 200ms;
+  --sg-curva: cubic-bezier(0.2, 0, 0, 1);
+}

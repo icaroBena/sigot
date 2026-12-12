@@ -1,0 +1,16 @@
+# Worker da fila de e-mails (avisos e lembretes 24h das bancas).
+# Copiar para /etc/systemd/system/sigot-fila.service
+
+[Unit]
+Description=SIGOT - fila de e-mails
+After=network.target postgresql.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/srv/sigot/backend
+ExecStart=/srv/sigot/backend/venv/bin/python manage.py enviar_fila --loop
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
