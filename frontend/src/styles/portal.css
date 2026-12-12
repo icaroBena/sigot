@@ -1,0 +1,437 @@
+/*
+ * Páginas internas do portal (DESIGN_SYSTEM.md, seções 8, 10 e 12).
+ */
+
+/* ---------- Página, títulos, painéis e listas ---------- */
+.sg-pagina {
+  max-width: calc(var(--sg-largura-padrao) + 64px);
+  margin: 0 auto;
+  padding: 40px 32px 64px;
+}
+
+.sg-titulo-pagina {
+  margin: 0;
+  font-family: var(--sg-font-serif);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+.sg-descricao {
+  margin: 4px 0 0;
+  color: var(--sg-cinza-700);
+}
+
+.sg-rotulo-secao {
+  margin: 0 0 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sg-cinza-700);
+}
+
+.sg-numero {
+  font-variant-numeric: tabular-nums;
+}
+
+.sg-painel {
+  padding: 24px;
+  border: 1px solid var(--sg-cinza-200);
+  border-radius: var(--sg-raio-lg);
+  background: var(--sg-branco);
+}
+
+.sg-painel__cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.sg-painel__titulo {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.sg-painel__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 16px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sg-painel__link:hover {
+  text-decoration: underline;
+}
+
+.sg-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sg-lista__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--sg-cinza-150);
+}
+
+.sg-lista__item:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.sg-lista__titulo {
+  font-weight: 600;
+}
+
+.sg-lista__meta {
+  font-size: 0.9375rem;
+  color: var(--sg-cinza-700);
+  font-variant-numeric: tabular-nums;
+}
+
+.sg-estado-vazio {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--sg-cinza-700);
+}
+
+.sg-estado-vazio p {
+  margin: 8px 0 16px;
+}
+
+.sg-estado-vazio__icone {
+  color: var(--sg-cinza-500);
+}
+
+/* ---------- Início: grade (seção 10.1) ---------- */
+.sg-inicio {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
+  grid-template-areas: "perfil principal lateral";
+  align-items: start;
+  gap: 32px;
+}
+
+.sg-inicio__perfil {
+  grid-area: perfil;
+}
+
+.sg-inicio__principal {
+  grid-area: principal;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+}
+
+.sg-inicio__lateral {
+  grid-area: lateral;
+}
+
+/* Alertas de sobrecarga já trazem margem própria; o gap da coluna cuida disso. */
+.sg-inicio__principal > .alert,
+.sg-inicio__principal > .card {
+  margin: 0 !important;
+}
+
+/* ---------- Cartão do usuário (seção 10.2) ---------- */
+.sg-cartao-usuario {
+  position: relative;
+  overflow: hidden;
+  padding: 24px;
+  border-radius: var(--sg-raio-lg);
+  background: var(--sg-verde-900);
+  color: #fff;
+}
+
+.sg-cartao-usuario__grafismo {
+  position: absolute;
+  top: 16px;
+  right: -8px;
+  width: 45%;
+}
+
+.sg-cartao-usuario__avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 2px solid var(--sg-verde-claro-escuro);
+  border-radius: 50%;
+  background: var(--sg-verde-600);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.sg-cartao-usuario__nome {
+  margin: 16px 0 2px;
+  font-size: 1.125rem;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.sg-cartao-usuario__perfis {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--sg-verde-claro-escuro);
+}
+
+.sg-cartao-usuario__dados {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(191, 229, 203, 0.25);
+  font-size: 0.9375rem;
+}
+
+.sg-cartao-usuario__dados > div + div {
+  margin-top: 10px;
+}
+
+.sg-cartao-usuario__dados dt {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--sg-verde-claro-escuro);
+}
+
+.sg-cartao-usuario__dados dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.sg-cartao-usuario__links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(191, 229, 203, 0.25);
+}
+
+.sg-cartao-usuario__links a,
+.sg-cartao-usuario__links button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 0.9375rem;
+  text-align: left;
+  text-decoration: none;
+}
+
+.sg-cartao-usuario__links a:hover,
+.sg-cartao-usuario__links button:hover {
+  color: var(--sg-verde-claro-escuro);
+  text-decoration: underline;
+}
+
+.sg-cartao-usuario :focus-visible {
+  outline-color: var(--sg-verde-claro-escuro);
+}
+
+/* ---------- Atalhos (seção 12.6) ---------- */
+.sg-atalhos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sg-atalho {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+  min-height: 112px;
+  padding: 16px;
+  border: 1px solid var(--sg-cinza-200);
+  border-radius: var(--sg-raio-lg);
+  background: var(--sg-branco);
+  color: var(--sg-cinza-950);
+  text-decoration: none;
+  transition:
+    background-color var(--sg-dur-rapida) var(--sg-curva),
+    border-color var(--sg-dur-rapida) var(--sg-curva);
+}
+
+.sg-atalho:hover {
+  border-color: var(--sg-verde-300);
+  background: var(--sg-verde-50);
+  color: var(--sg-cinza-950);
+}
+
+.sg-atalho__icone {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--sg-raio-md);
+  background: var(--sg-verde-600);
+  color: #fff;
+  transition: background-color var(--sg-dur-rapida) var(--sg-curva);
+}
+
+.sg-atalho:hover .sg-atalho__icone {
+  background: var(--sg-verde-700);
+}
+
+.sg-atalho__rotulo {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* ---------- Agenda (seção 10.2.1) ---------- */
+.sg-agenda__semana {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 0 0 16px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--sg-cinza-150);
+  list-style: none;
+  text-align: center;
+}
+
+.sg-agenda__dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.sg-agenda__dia-nome {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--sg-cinza-700);
+}
+
+.sg-agenda__dia-numero {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sg-raio-md);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sg-agenda__dia--hoje .sg-agenda__dia-numero {
+  background: var(--sg-verde-600);
+  color: #fff;
+  font-weight: 700;
+}
+
+.sg-agenda__marca {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+}
+
+.sg-agenda__marca--ativa {
+  background: var(--sg-verde-600);
+}
+
+.sg-agenda__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sg-agenda__lista li {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 0;
+  border-top: 1px solid var(--sg-cinza-150);
+}
+
+.sg-agenda__lista li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.sg-agenda__quando {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--sg-verde-700);
+  font-variant-numeric: tabular-nums;
+}
+
+.sg-agenda__titulo {
+  font-weight: 600;
+}
+
+.sg-agenda__detalhe {
+  font-size: 0.875rem;
+  color: var(--sg-cinza-700);
+  overflow-wrap: anywhere;
+}
+
+.sg-agenda__vazio {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--sg-cinza-700);
+}
+
+/* ---------- Responsividade (seção 15) ---------- */
+
+/* Notebook (992–1199px): conteúdo à esquerda; cartão e agenda à direita */
+@media (max-width: 1199.98px) {
+  .sg-inicio {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-areas:
+      "principal perfil"
+      "principal lateral";
+    grid-template-rows: auto 1fr;
+  }
+}
+
+/* Tablet e celular: uma coluna (cartão, conteúdo, agenda) */
+@media (max-width: 991.98px) {
+  .sg-pagina {
+    padding: 32px 24px 48px;
+  }
+
+  .sg-inicio {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "perfil" "principal" "lateral";
+    grid-template-rows: none;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .sg-pagina {
+    padding: 24px 16px 40px;
+  }
+
+  .sg-titulo-pagina {
+    font-size: 1.5rem;
+  }
+
+  .sg-painel {
+    padding: 16px;
+  }
+
+  .sg-atalhos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

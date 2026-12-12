@@ -1,0 +1,197 @@
+/*
+ * Tema do Bootstrap com as cores do SIGOT (DESIGN_SYSTEM.md, seção 18.3).
+ * O Bootstrap lê variáveis globais (--bs-*), mas botões, foco de campos,
+ * paginação etc. têm valores compilados por classe, então são
+ * sobrescritos aqui também. Este arquivo é importado DEPOIS do bootstrap.
+ */
+:root {
+  --bs-primary: var(--sg-verde-600);
+  --bs-primary-rgb: 0, 105, 49;
+  --bs-primary-text-emphasis: var(--sg-verde-800);
+  --bs-primary-bg-subtle: var(--sg-verde-100);
+  --bs-primary-border-subtle: var(--sg-verde-300);
+
+  --bs-success: var(--sg-sucesso);
+  --bs-success-rgb: 30, 122, 70;
+  --bs-success-text-emphasis: var(--sg-sucesso);
+  --bs-success-bg-subtle: var(--sg-sucesso-fundo);
+  --bs-success-border-subtle: var(--sg-sucesso-borda);
+
+  --bs-danger: var(--sg-erro);
+  --bs-danger-rgb: 180, 35, 24;
+  --bs-danger-text-emphasis: var(--sg-erro);
+  --bs-danger-bg-subtle: var(--sg-erro-fundo);
+  --bs-danger-border-subtle: var(--sg-erro-borda);
+
+  /* warning e info: só os tons de alerta. Os sólidos continuam os do
+     Bootstrap porque algumas telas usam bg="info"/"warning" com texto escuro. */
+  --bs-warning-text-emphasis: var(--sg-aviso);
+  --bs-warning-bg-subtle: var(--sg-aviso-fundo);
+  --bs-warning-border-subtle: var(--sg-aviso-borda);
+  --bs-info-text-emphasis: var(--sg-info);
+  --bs-info-bg-subtle: var(--sg-info-fundo);
+  --bs-info-border-subtle: var(--sg-info-borda);
+
+  --bs-body-font-family: var(--sg-font-sans);
+  /* A Source Sans tem letras um pouco menores que a Segoe UI: 17px lê como 16px. */
+  --bs-body-font-size: 1.0625rem;
+  --bs-body-line-height: 1.5;
+  --bs-body-bg: var(--sg-cinza-50);
+  --bs-body-bg-rgb: 245, 247, 246;
+  --bs-body-color: var(--sg-cinza-950);
+  --bs-body-color-rgb: 28, 35, 33;
+  --bs-heading-color: var(--sg-cinza-950);
+  --bs-secondary-color: var(--sg-cinza-700);
+  --bs-tertiary-bg: var(--sg-cinza-100);
+  --bs-secondary-bg: var(--sg-cinza-100);
+  --bs-border-color: var(--sg-cinza-200);
+  --bs-border-radius: var(--sg-raio-md);
+  --bs-border-radius-lg: var(--sg-raio-lg);
+
+  --bs-link-color: var(--sg-verde-600);
+  --bs-link-color-rgb: 0, 105, 49;
+  --bs-link-hover-color: var(--sg-verde-700);
+  --bs-link-hover-color-rgb: 0, 88, 40;
+
+  --bs-focus-ring-color: rgba(0, 105, 49, 0.25);
+}
+
+/* Títulos: sans, peso 600, levemente mais justos (seção 6) */
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Botões */
+.btn {
+  font-weight: 600;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--sg-verde-600);
+  --bs-btn-border-color: var(--sg-verde-600);
+  --bs-btn-hover-bg: var(--sg-verde-700);
+  --bs-btn-hover-border-color: var(--sg-verde-700);
+  --bs-btn-active-bg: var(--sg-verde-800);
+  --bs-btn-active-border-color: var(--sg-verde-800);
+  --bs-btn-disabled-bg: var(--sg-verde-600);
+  --bs-btn-disabled-border-color: var(--sg-verde-600);
+  --bs-btn-focus-shadow-rgb: 0, 105, 49;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--sg-verde-600);
+  --bs-btn-border-color: var(--sg-verde-600);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--sg-verde-600);
+  --bs-btn-hover-border-color: var(--sg-verde-600);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--sg-verde-700);
+  --bs-btn-active-border-color: var(--sg-verde-700);
+  --bs-btn-disabled-color: var(--sg-verde-600);
+  --bs-btn-disabled-border-color: var(--sg-verde-600);
+  --bs-btn-focus-shadow-rgb: 0, 105, 49;
+}
+
+/* Secundário: fundo branco, borda cinza, texto escuro (seção 12.1) */
+.btn-outline-secondary {
+  --bs-btn-color: var(--sg-cinza-950);
+  --bs-btn-bg: var(--sg-branco);
+  --bs-btn-border-color: var(--sg-cinza-300);
+  --bs-btn-hover-color: var(--sg-cinza-950);
+  --bs-btn-hover-bg: var(--sg-cinza-50);
+  --bs-btn-hover-border-color: var(--sg-cinza-500);
+  --bs-btn-active-color: var(--sg-cinza-950);
+  --bs-btn-active-bg: var(--sg-cinza-100);
+  --bs-btn-active-border-color: var(--sg-cinza-500);
+  --bs-btn-disabled-color: var(--sg-cinza-600);
+  --bs-btn-disabled-bg: var(--sg-branco);
+  --bs-btn-disabled-border-color: var(--sg-cinza-300);
+  --bs-btn-focus-shadow-rgb: 0, 105, 49;
+}
+
+.btn-link {
+  --bs-btn-color: var(--sg-verde-600);
+  --bs-btn-hover-color: var(--sg-verde-700);
+  --bs-btn-active-color: var(--sg-verde-800);
+  --bs-btn-focus-shadow-rgb: 0, 105, 49;
+}
+
+/* Campos */
+.form-control,
+.form-select {
+  border-color: var(--sg-cinza-500);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--sg-verde-600);
+  box-shadow: 0 0 0 3px rgba(0, 105, 49, 0.25);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  background-color: var(--sg-cinza-100);
+  border-color: var(--sg-cinza-300);
+  color: var(--sg-cinza-600);
+}
+
+.form-label {
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.form-check-input:checked {
+  background-color: var(--sg-verde-600);
+  border-color: var(--sg-verde-600);
+}
+
+.form-check-input:focus {
+  border-color: var(--sg-verde-600);
+  box-shadow: 0 0 0 3px rgba(0, 105, 49, 0.25);
+}
+
+/* Navegação, listas, menus, paginação, progresso */
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--sg-verde-600);
+}
+
+.dropdown-menu {
+  --bs-dropdown-link-active-bg: var(--sg-verde-600);
+  --bs-dropdown-link-hover-bg: var(--sg-verde-50);
+  --bs-dropdown-border-color: var(--sg-cinza-200);
+  --bs-dropdown-box-shadow: var(--sg-sombra-1);
+}
+
+.list-group {
+  --bs-list-group-active-bg: var(--sg-verde-600);
+  --bs-list-group-active-border-color: var(--sg-verde-600);
+  --bs-list-group-action-hover-bg: var(--sg-verde-50);
+}
+
+.pagination {
+  --bs-pagination-color: var(--sg-verde-600);
+  --bs-pagination-hover-color: var(--sg-verde-700);
+  --bs-pagination-hover-bg: var(--sg-verde-50);
+  --bs-pagination-focus-color: var(--sg-verde-700);
+  --bs-pagination-focus-box-shadow: 0 0 0 3px rgba(0, 105, 49, 0.25);
+  --bs-pagination-active-bg: var(--sg-verde-600);
+  --bs-pagination-active-border-color: var(--sg-verde-600);
+}
+
+.progress,
+.progress-stacked {
+  --bs-progress-bar-bg: var(--sg-verde-600);
+}
+
+/* Superfícies */
+.card {
+  --bs-card-border-color: var(--sg-cinza-200);
+  --bs-card-border-radius: var(--sg-raio-lg);
+}
+
+.modal {
+  --bs-modal-border-radius: var(--sg-raio-lg);
+  --bs-modal-box-shadow: var(--sg-sombra-2);
+}

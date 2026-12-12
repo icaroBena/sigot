@@ -1,0 +1,15 @@
+# Mantém o backend Django rodando (e reinicia se cair ou se o servidor reiniciar).
+# Copiar para /etc/systemd/system/sigot-gunicorn.service
+
+[Unit]
+Description=SIGOT - backend Django (gunicorn)
+After=network.target postgresql.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/srv/sigot/backend
+ExecStart=/srv/sigot/backend/venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3 --timeout 120
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
